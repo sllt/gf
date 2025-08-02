@@ -11,7 +11,9 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"unicode"
 
+	"github.com/jinzhu/inflection"
 	"github.com/olekukonko/tablewriter"
 
 	"github.com/gogf/gf/v2/database/gdb"
@@ -213,4 +215,46 @@ func formatComment(comment string) string {
 	comment = gstr.Replace(comment, `\n`, " ")
 	comment = gstr.Trim(comment)
 	return comment
+}
+
+// pluralToSingular converts a plural word to its singular form while preserving the original case format.
+// It uses the inflection library to handle complex English pluralization rules.
+func pluralToSingular(word string) string {
+	if word == "" {
+		return word
+	}
+
+	// Convert to singular using inflection library
+	singular := inflection.Singular(word)
+
+	// If inflection returns empty string, keep the original word
+	if singular == "" {
+		return word
+	}
+
+	// Preserve the original case format
+	return preserveCase(word, singular)
+}
+
+// preserveCase preserves the case format of the original word when applying the converted word.
+func preserveCase(original, converted string) string {
+	if original == "" || converted == "" {
+		return converted
+	}
+
+	// If original word is all uppercase, return uppercase result
+	if strings.ToUpper(original) == original {
+		return strings.ToUpper(converted)
+	}
+
+	// If original word starts with uppercase, return title case result
+	if unicode.IsUpper(rune(original[0])) {
+		if len(converted) == 0 {
+			return converted
+		}
+		return strings.ToUpper(string(converted[0])) + strings.ToLower(converted[1:])
+	}
+
+	// Otherwise return lowercase result
+	return strings.ToLower(converted)
 }

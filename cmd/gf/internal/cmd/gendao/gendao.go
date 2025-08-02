@@ -58,6 +58,7 @@ type (
 		NoJsonTag          bool     `name:"noJsonTag"           short:"k"  brief:"{CGenDaoBriefNoJsonTag}" orphan:"true"`
 		NoModelComment     bool     `name:"noModelComment"      short:"m"  brief:"{CGenDaoBriefNoModelComment}" orphan:"true"`
 		Clear              bool     `name:"clear"               short:"a"  brief:"{CGenDaoBriefClear}" orphan:"true"`
+		PluralToSingular   bool     `name:"pluralToSingular"    short:"ps" brief:"{CGenDaoBriefPluralToSingular}" orphan:"true"`
 
 		TypeMapping  map[DBFieldTypeName]CustomAttributeType  `name:"typeMapping"  short:"y"  brief:"{CGenDaoBriefTypeMapping}"  orphan:"true"`
 		FieldMapping map[DBTableFieldName]CustomAttributeType `name:"fieldMapping" short:"fm" brief:"{CGenDaoBriefFieldMapping}" orphan:"true"`
@@ -223,6 +224,10 @@ func doGenDaoForArray(ctx context.Context, index int, in CGenDaoInput) {
 			}
 		}
 		newTableName = in.Prefix + newTableName
+		// Apply plural to singular conversion if enabled
+		if in.PluralToSingular {
+			newTableName = pluralToSingular(newTableName)
+		}
 		newTableNames[i] = newTableName
 	}
 	tableNames = garray.NewStrArrayFrom(tableNames).FilterEmpty().Slice()
